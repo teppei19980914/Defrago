@@ -9,6 +9,9 @@
             <input type="text" name="title" id="inbox-title" placeholder="{{ labels.inbox.placeholder }}" class="text-input" autocomplete="off" maxlength="500" required>
             <button type="submit" class="btn-primary">{{ labels.inbox.add_button }}</button>
         </div>
+        <div class="input-row">
+            <input type="text" name="url" id="inbox-url" placeholder="{{ labels.inbox.url_placeholder }}" class="text-input" autocomplete="off" maxlength="2048">
+        </div>
     </form>
     <script>
     (function() {

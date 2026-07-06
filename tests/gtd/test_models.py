@@ -11,6 +11,7 @@ from study_python.gtd.models import (
     TaskStatus,
     TimeEstimate,
     get_status_enum_for_tag,
+    normalize_url,
 )
 
 
@@ -88,6 +89,7 @@ class TestGtdItem:
         assert item.time_estimate is None
         assert item.energy is None
         assert item.note == ""
+        assert item.url == ""
         assert item.deleted_at == ""
         assert item.id
         assert item.created_at
@@ -183,3 +185,34 @@ class TestGtdItem:
         assert item.parent_project_id == "proj-123"
         assert item.parent_project_title == "大きなPJ"
         assert item.order == 2
+
+
+class TestNormalizeUrl:
+    """normalize_urlのテスト."""
+
+    def test_empty_returns_empty(self):
+        assert normalize_url("") == ""
+
+    def test_whitespace_only_returns_empty(self):
+        assert normalize_url("   ") == ""
+
+    def test_https_url_unchanged(self):
+        assert normalize_url("https://example.com") == "https://example.com"
+
+    def test_http_url_unchanged(self):
+        assert normalize_url("http://example.com") == "http://example.com"
+
+    def test_strips_whitespace(self):
+        assert normalize_url("  https://example.com  ") == "https://example.com"
+
+    def test_scheme_less_url_gets_https_prefix(self):
+        assert normalize_url("example.com/path") == "https://example.com/path"
+
+    def test_javascript_scheme_rejected(self):
+        assert normalize_url("javascript:alert(1)") == ""
+
+    def test_data_scheme_rejected(self):
+        assert normalize_url("data:text/html,<script>alert(1)</script>") == ""
+
+    def test_other_scheme_rejected(self):
+        assert normalize_url("ftp://example.com/file") == ""

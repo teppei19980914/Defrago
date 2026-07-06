@@ -110,11 +110,12 @@ async def add_item(
     """アイテムを未分類でInboxに追加する（HTMX）."""
     form = await request.form()
     title = str(form.get("title", "")).strip()
+    url = str(form.get("url", "")).strip()
 
     logic = CollectionLogic(repo)
     if title:
         try:
-            logic.add_to_inbox(title)
+            logic.add_to_inbox(title, url=url)
             repo.flush_to_db()
             # 累計カウンタをインクリメント
             user = db.query(UserRow).filter(UserRow.id == user_id).first()
@@ -123,6 +124,25 @@ async def add_item(
                 db.flush()
         except ValueError:
             pass
+    return templates.TemplateResponse(
+        request, "partials/item_list.html", _get_inbox_context(request, repo)
+    )
+
+
+@router.post("/{item_id}/url", response_class=HTMLResponse)
+async def update_url(
+    item_id: str,
+    request: Request,
+    repo: DbGtdRepository = Depends(get_repository),
+) -> HTMLResponse:
+    """アイテムの参考リンクを更新する（HTMX）."""
+    validate_item_id(item_id)
+    form = await request.form()
+    url = str(form.get("url", ""))
+
+    logic = CollectionLogic(repo)
+    logic.set_url(item_id, url)
+    repo.flush_to_db()
     return templates.TemplateResponse(
         request, "partials/item_list.html", _get_inbox_context(request, repo)
     )

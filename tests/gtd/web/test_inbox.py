@@ -119,3 +119,36 @@ class TestInbox:
         )
         response = client.get("/inbox")
         assert "タスクっぽいやつ" in response.text
+
+    def test_add_item_with_url(self, client):
+        response = client.post(
+            "/inbox/add",
+            data={"title": "参考リンク付き", "url": "https://example.com"},
+        )
+        assert response.status_code == 200
+        assert "https://example.com" in response.text
+
+    def test_add_item_with_invalid_url_omits_link(self, client):
+        response = client.post(
+            "/inbox/add",
+            data={"title": "危険なリンク", "url": "javascript:alert(1)"},
+        )
+        assert response.status_code == 200
+        assert "javascript:" not in response.text
+
+    def test_update_url(self, client):
+        add_response = client.post("/inbox/add", data={"title": "URL編集対象"})
+        page = client.get("/inbox")
+        assert "URL編集対象" in page.text
+
+        import re
+
+        match = re.search(r'hx-post="/inbox/([^/"]+)/url"', add_response.text)
+        assert match is not None
+        item_id = match.group(1)
+
+        response = client.post(
+            f"/inbox/{item_id}/url", data={"url": "https://example.com/doc"}
+        )
+        assert response.status_code == 200
+        assert "https://example.com/doc" in response.text

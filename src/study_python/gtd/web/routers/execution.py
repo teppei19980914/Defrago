@@ -141,6 +141,29 @@ async def update_status(
     )
 
 
+@router.post("/{item_id}/url", response_class=HTMLResponse)
+async def update_url(
+    item_id: str,
+    request: Request,
+    repo: DbGtdRepository = Depends(get_repository),
+) -> HTMLResponse:
+    """タスクの参考リンクを更新する（HTMX）."""
+    validate_item_id(item_id)
+    form = await request.form()
+    url = str(form.get("url", ""))
+    tag_filter = str(form.get("tag_filter", "all"))
+
+    logic = ExecutionLogic(repo)
+    logic.set_url(item_id, url)
+    repo.flush_to_db()
+
+    return templates.TemplateResponse(
+        request,
+        "partials/task_list.html",
+        _get_tasks_context(request, repo, tag_filter),
+    )
+
+
 @router.post("/bulk_status", response_class=HTMLResponse)
 async def bulk_status_update(
     request: Request,

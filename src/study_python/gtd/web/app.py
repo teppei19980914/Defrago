@@ -72,6 +72,7 @@ def _migrate_schema(engine: object) -> None:
         "deadline": "VARCHAR(50) DEFAULT ''",
         "user_id": "VARCHAR(36) NOT NULL DEFAULT ''",
         "deleted_at": "VARCHAR(50) DEFAULT ''",
+        "url": "VARCHAR(2048) DEFAULT ''",
     }
     with engine.begin() as conn:
         for col_name, col_def in new_columns.items():

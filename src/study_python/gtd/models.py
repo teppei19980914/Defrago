@@ -106,6 +106,32 @@ def _now_iso() -> str:
     return datetime.now(tz=UTC).isoformat()
 
 
+_DANGEROUS_URL_PREFIXES = ("javascript:", "data:", "vbscript:", "file:")
+
+
+def normalize_url(raw: str) -> str:
+    """タスクに埋め込むURLを正規化する.
+
+    スキームなしの入力（例: "example.com"）には https:// を補い、
+    javascript: などの危険なスキームは空文字に変換して除去する。
+
+    Args:
+        raw: 入力されたURL文字列。
+
+    Returns:
+        正規化済みのURL。無効な場合は空文字。
+    """
+    url = raw.strip()
+    if not url:
+        return ""
+    lower = url.lower()
+    if lower.startswith(("http://", "https://")):
+        return url
+    if "://" in url or lower.startswith(_DANGEROUS_URL_PREFIXES):
+        return ""
+    return f"https://{url}"
+
+
 @dataclass
 class GtdItem:
     """GTDアイテムのデータモデル.
@@ -148,6 +174,9 @@ class GtdItem:
 
     # メモ
     note: str = ""
+
+    # 参考リンク
+    url: str = ""
 
     def touch(self) -> None:
         """updated_atを現在時刻に更新する."""

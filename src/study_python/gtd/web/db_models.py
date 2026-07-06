@@ -48,6 +48,7 @@ class GtdItemRow(Base):
     created_at: Mapped[str] = mapped_column(String(50), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(50), nullable=False)
     note: Mapped[str] = mapped_column(Text, default="")
+    url: Mapped[str] = mapped_column(String(2048), default="")
 
     # アイテムの状態（inbox, someday, reference, trash）
     item_status: Mapped[str] = mapped_column(String(20), default="inbox", index=True)
