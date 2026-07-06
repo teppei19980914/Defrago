@@ -51,6 +51,14 @@ class TestCollectionLogic:
         assert item.title == "スペース付き"
         assert item.note == "メモ"
 
+    def test_add_to_inbox_with_url(self, logic: CollectionLogic):
+        item = logic.add_to_inbox("アイテム", url="https://example.com")
+        assert item.url == "https://example.com"
+
+    def test_add_to_inbox_with_invalid_url_stores_empty(self, logic: CollectionLogic):
+        item = logic.add_to_inbox("アイテム", url="javascript:alert(1)")
+        assert item.url == ""
+
     def test_add_to_inbox_empty_title_raises(self, logic: CollectionLogic):
         with pytest.raises(ValueError, match="タイトルは必須です"):
             logic.add_to_inbox("")
@@ -88,6 +96,32 @@ class TestCollectionLogic:
 
         unclassified = logic.get_unclassified_inbox_items()
         assert len(unclassified) == 2
+
+
+class TestSetUrl:
+    """set_urlのテスト."""
+
+    def test_set_url(self, logic: CollectionLogic):
+        item = logic.add_to_inbox("アイテム")
+        result = logic.set_url(item.id, "https://example.com")
+        assert result is not None
+        assert result.url == "https://example.com"
+
+    def test_set_url_normalizes_invalid_scheme(self, logic: CollectionLogic):
+        item = logic.add_to_inbox("アイテム")
+        result = logic.set_url(item.id, "javascript:alert(1)")
+        assert result is not None
+        assert result.url == ""
+
+    def test_set_url_clears_with_empty_string(self, logic: CollectionLogic):
+        item = logic.add_to_inbox("アイテム", url="https://example.com")
+        result = logic.set_url(item.id, "")
+        assert result is not None
+        assert result.url == ""
+
+    def test_set_url_nonexistent(self, logic: CollectionLogic):
+        result = logic.set_url("nonexistent", "https://example.com")
+        assert result is None
 
 
 class TestReorderItem:

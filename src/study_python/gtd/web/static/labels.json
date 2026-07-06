@@ -77,6 +77,7 @@
     "title": "収集",
     "description": "頭の中にあることをすべて書き出しましょう。脳のメモリを占有している断片を、ここに外部化します。",
     "placeholder": "気になることを入力して Enter",
+    "url_placeholder": "参考リンク（任意）",
     "add_button": "追加",
     "delete_button": "削除",
     "unclassified_count_suffix": "件の未分類があります"

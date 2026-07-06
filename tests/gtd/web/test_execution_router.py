@@ -53,3 +53,32 @@ class TestExecutionPage:
         response = client.get("/execution")
         assert response.status_code == 200
         assert "実行" in response.text
+
+    def _create_classified_task(self, client, title: str = "タスク") -> str:
+        """Inboxに追加してタスクとして分類し、アイテムIDを返す."""
+        import re
+
+        add_response = client.post("/inbox/add", data={"title": title})
+        match = re.search(r'hx-post="/inbox/([^/"]+)/url"', add_response.text)
+        assert match is not None
+        item_id = match.group(1)
+        client.post(f"/clarification/{item_id}/classify/task")
+        return item_id
+
+    def test_update_url(self, client):
+        item_id = self._create_classified_task(client)
+        response = client.post(
+            f"/execution/{item_id}/url",
+            data={"url": "https://example.com/ref", "tag_filter": "all"},
+        )
+        assert response.status_code == 200
+        assert "https://example.com/ref" in response.text
+
+    def test_update_url_invalid_scheme_omits_link(self, client):
+        item_id = self._create_classified_task(client)
+        response = client.post(
+            f"/execution/{item_id}/url",
+            data={"url": "javascript:alert(1)", "tag_filter": "all"},
+        )
+        assert response.status_code == 200
+        assert "javascript:" not in response.text

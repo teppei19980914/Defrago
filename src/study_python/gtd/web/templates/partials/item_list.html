@@ -24,6 +24,16 @@
     {% if item.note %}
     <div class="card-note">{{ item.note }}</div>
     {% endif %}
+    {% if item.url %}
+    <div class="card-url">
+        <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">&#128279; {{ item.url }}</a>
+    </div>
+    {% endif %}
+    {% if not page %}
+    <form class="card-url-form" hx-post="/inbox/{{ item.id }}/url" hx-target="#item-list" hx-swap="innerHTML">
+        <input type="text" name="url" value="{{ item.url }}" placeholder="{{ labels.inbox.url_placeholder }}" class="text-input text-input-sm" onchange="this.form.requestSubmit()">
+    </form>
+    {% endif %}
     {% if actions_map and item.id in actions_map %}
     <div class="card-actions">
         {% for action_url, action_label, is_danger in actions_map[item.id] %}

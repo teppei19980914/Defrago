@@ -86,6 +86,7 @@ class TestDbGtdRepository:
             parent_project_title="親PJ",
             order=1,
             note="メモ",
+            url="https://example.com",
             deleted_at="",
         )
         repo.add(item)
@@ -103,3 +104,4 @@ class TestDbGtdRepository:
         assert loaded.parent_project_title == "親PJ"
         assert loaded.order == 1
         assert loaded.note == "メモ"
+        assert loaded.url == "https://example.com"

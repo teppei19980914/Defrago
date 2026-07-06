@@ -160,6 +160,24 @@ class TestExecutionLogic:
         statuses = logic.get_available_statuses(item.id)
         assert statuses is None
 
+    def test_set_url(self, logic: ExecutionLogic, repo: DbGtdRepository):
+        item = _create_task(repo)
+        result = logic.set_url(item.id, "https://example.com")
+        assert result is not None
+        assert result.url == "https://example.com"
+
+    def test_set_url_normalizes_invalid_scheme(
+        self, logic: ExecutionLogic, repo: DbGtdRepository
+    ):
+        item = _create_task(repo)
+        result = logic.set_url(item.id, "javascript:alert(1)")
+        assert result is not None
+        assert result.url == ""
+
+    def test_set_url_nonexistent(self, logic: ExecutionLogic):
+        result = logic.set_url("nonexistent", "https://example.com")
+        assert result is None
+
 
 class TestReorderItem:
     """reorder_itemのテスト."""

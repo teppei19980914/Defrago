@@ -12,6 +12,7 @@ from study_python.gtd.models import (
     GtdItem,
     Tag,
     get_status_enum_for_tag,
+    normalize_url,
 )
 from study_python.gtd.repository_protocol import GtdRepositoryProtocol
 
@@ -95,6 +96,25 @@ class ExecutionLogic:
             item.deleted_at = datetime.now(tz=UTC).isoformat()
             logger.info(f"Auto-trashed completed task: '{item.title}' (id={item.id})")
 
+        return item
+
+    def set_url(self, item_id: str, url: str) -> GtdItem | None:
+        """タスクの参考リンクを設定・更新する.
+
+        Args:
+            item_id: 更新するアイテムのID。
+            url: 参考リンク（空文字で削除）。
+
+        Returns:
+            更新されたアイテム。見つからない場合はNone。
+        """
+        item = self._repo.get(item_id)
+        if item is None:
+            return None
+
+        item.url = normalize_url(url)
+        item.touch()
+        logger.info(f"Updated url: '{item.title}' (id={item.id})")
         return item
 
     def get_available_statuses(self, item_id: str) -> list[str] | None:

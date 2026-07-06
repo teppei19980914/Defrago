@@ -269,6 +269,10 @@ a { color: var(--accent-blue); text-decoration: none; }
 .card-title { font-size: 14px; font-weight: bold; }
 .card-scores { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
 .card-note { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+.card-url { font-size: 12px; margin-top: 4px; }
+.card-url a { color: var(--accent-blue); word-break: break-all; }
+.card-url-form { margin-top: 6px; }
+.card-url-form input { width: 100%; }
 .card-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: flex-start; }
 .decompose-form { display: flex; gap: 6px; align-items: flex-start; flex: 1; }
 .decompose-form textarea { flex: 1; }
@@ -309,6 +313,8 @@ a { color: var(--accent-blue); text-decoration: none; }
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .task-title { flex: 1; font-size: 14px; min-width: 100px; }
+.task-url-row { flex-basis: 100%; }
+.task-url-form input { width: 100%; }
 
 /* Filter */
 .filter-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }

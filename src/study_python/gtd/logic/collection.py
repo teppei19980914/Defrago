@@ -16,6 +16,7 @@ from study_python.gtd.models import (
     ItemStatus,
     Tag,
     TaskStatus,
+    normalize_url,
 )
 from study_python.gtd.repository_protocol import GtdRepositoryProtocol
 
@@ -43,7 +44,7 @@ class CollectionLogic:
         self._repo = repository
 
     def add_to_inbox(
-        self, title: str, tag: Tag | None = None, note: str = ""
+        self, title: str, tag: Tag | None = None, note: str = "", url: str = ""
     ) -> GtdItem:
         """Inboxにアイテムを登録する.
 
@@ -53,6 +54,7 @@ class CollectionLogic:
             title: アイテムのタイトル。
             tag: 直接分類する場合のタグ（任意）。
             note: メモ（任意）。
+            url: 参考リンク（任意）。
 
         Returns:
             作成されたアイテム。
@@ -67,7 +69,7 @@ class CollectionLogic:
             msg = "タイトルは500文字以内で入力してください"
             raise ValueError(msg)
 
-        item = GtdItem(title=title.strip(), note=note.strip())
+        item = GtdItem(title=title.strip(), note=note.strip(), url=normalize_url(url))
         if tag is not None:
             item.tag = tag
             item.status = _INITIAL_STATUS[tag]
@@ -93,6 +95,25 @@ class CollectionLogic:
         item.deleted_at = datetime.now(tz=UTC).isoformat()
         item.touch()
         logger.info(f"Moved to trash: '{item.title}' (id={item.id})")
+        return item
+
+    def set_url(self, item_id: str, url: str) -> GtdItem | None:
+        """アイテムの参考リンクを設定・更新する.
+
+        Args:
+            item_id: 更新するアイテムのID。
+            url: 参考リンク（空文字で削除）。
+
+        Returns:
+            更新されたアイテム。見つからない場合はNone。
+        """
+        item = self._repo.get(item_id)
+        if item is None:
+            return None
+
+        item.url = normalize_url(url)
+        item.touch()
+        logger.info(f"Updated url: '{item.title}' (id={item.id})")
         return item
 
     def get_inbox_items(self) -> list[GtdItem]:
