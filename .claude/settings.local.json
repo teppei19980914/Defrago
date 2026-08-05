@@ -39,7 +39,9 @@
       "Bash(unzip -o \"C:/Users/SF02512/Backup/claude-backup-20260412.zip\" \"projects/c--Users-SF02512-GitHub-Private-HomePage/memory/*\" \"projects/c--Users-SF02512-GitHub-Private-GrowthEngine/memory/*\" \"projects/c--Users-SF02512-GitHub-Private-mindflow/memory/*\")",
       "Bash(python3 -c ':*)",
       "Bash(./../Users/SF02512/GitHub/Private/Defrago/.venv/Scripts/python.exe -c ':*)",
-      "Bash(gh pr create --base main --title 'fix: v3.3.4 FAQ拡充・セッションタイムアウト導入' --body ':*)"
+      "Bash(gh pr create --base main --title 'fix: v3.3.4 FAQ拡充・セッションタイムアウト導入' --body ':*)",
+      "Bash(git pull *)",
+      "Bash(git branch *)"
     ]
   },
   "hooks": {
