@@ -1,8 +1,12 @@
+# plan の指定値は Render 公式ドキュメント参照:
+# https://render.com/docs/blueprint-spec
+# starter = 旧名称（0.5 CPU / 512MB, $7/月）。新CPU/RAM形式IDの 0.5c-512mb と同一。
+# 旧名称は現在もAPI・render.yamlで有効。
 services:
   - type: web
     name: defrago
     runtime: docker
-    plan: free
+    plan: starter
     envVars:
       - key: SECRET_KEY
         generateValue: true

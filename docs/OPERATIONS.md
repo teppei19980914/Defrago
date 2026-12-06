@@ -1,6 +1,6 @@
 # Defrago 運用マニュアル
 
-更新日: 2026-04-07
+更新日: 2026-12-06
 
 本ドキュメントは、Defragoアプリケーションの運用に必要なすべての手順・知識を網羅する。新規開発者が本ドキュメントのみで運用を開始できることを目標とする。
 
@@ -31,7 +31,7 @@
 ユーザー
   ↓ HTTPS
 ┌─────────────────────────────┐
-│  Render (Free Tier)         │
+│  Render (Starter)           │
 │  Docker / Python 3.12       │
 │  FastAPI + Uvicorn          │
 │  defrago.onrender.com  │
@@ -47,10 +47,14 @@
 
 | サービス | 用途 | プラン | 月額 |
 |---------|------|--------|------|
-| Render | Webホスティング | Free | $0 |
+| Render | Webホスティング | Starter | $7 |
 | Neon | PostgreSQL DB | Free | $0 |
 | GitHub Actions | CI/CD | Free | $0 |
 | GitHub | ソースコード管理 | Free (Private) | $0 |
+
+**注記**: 同一Renderワークスペース（Hobby）内の無料インスタンス時間（750時間/月）は、
+Defragoが社外公開のため常時稼働が必要なためStarter化した結果、Defragoはこの枠の対象外となる。
+同ワークスペースの別サービス（ミチナリ）が無料インスタンス枠を単独で使用する。
 
 ### 管理URL
 
@@ -691,7 +695,6 @@ Model (models.py) → Logic (logic/) → Web (web/)
 | 症状 | 原因 | 対処 |
 |------|------|------|
 | ログインできない | DB接続エラー | Neonダッシュボードでステータス確認。接続文字列が正しいか確認 |
-| 50秒の待ち時間 | Render Free Tierのコールドスタート | 仕様。有料プランで解消 |
 | 他ユーザーのデータが見える | user_idフィルタの漏れ | `test_tenant_isolation.py`を実行して確認。リポジトリ層を点検 |
 | テキストが表示されない | labels.jsonのキー不足 | ブラウザのソースを確認。`{{ labels.xxx }}`が空の場合はキーを追加 |
 
@@ -710,16 +713,13 @@ Model (models.py) → Logic (logic/) → Web (web/)
 ### 段階的スケーリング
 
 ```
-Phase 1（現在）: $0/月 — ~50ユーザー
-  Render Free + Neon Free
+Phase 1（現在）: $7/月 — ~200ユーザー
+  Render Starter（常時稼働） + Neon Free
 
-Phase 2: $7/月 — ~200ユーザー
-  Render Starter（常時稼働、コールドスタート解消）
-
-Phase 3: $26/月 — ~10,000ユーザー
+Phase 2: $26/月 — ~10,000ユーザー
   Render Starter + Neon Launch（10GB DB）
 
-Phase 4: $50+/月 — 10,000ユーザー+
+Phase 3: $50+/月 — 10,000ユーザー+
   Render Pro + Neon Scale + Redis + CDN
 ```
 
@@ -727,7 +727,6 @@ Phase 4: $50+/月 — 10,000ユーザー+
 
 | 課題 | 対策 | 着手タイミング |
 |------|------|-------------|
-| コールドスタート | **対策済み**: GitHub Actions の Keep-Alive ping を10分間隔で実行（[.github/workflows/keepalive.yml](../.github/workflows/keepalive.yml)）。さらに改善が必要な場合は有料プラン化を検討。 | 対応完了 |
 | 通知テーブル肥大化 | 既読90日超の自動削除バッチ | 1,000ユーザー超 |
 | レート制限の分散 | Redis導入 | 複数インスタンス化時 |
 | セッション共有 | Redis Session Store | 複数インスタンス化時 |
