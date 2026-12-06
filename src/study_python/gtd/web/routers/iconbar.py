@@ -53,7 +53,7 @@ def _load_releases() -> dict:
 # プロセス内キャッシュ: ユーザーごとに「最後に同期したリリースバージョン」を保持。
 # warm リクエストでは _sync_release_notifications が DB に触れずに早期 return できる。
 # Render 再起動でリセットされるが、その場合は次回リクエストで一度だけ同期されるため
-# 整合性の問題はない。DBアクセス回数を抑えるためのコスト最適化 (#A v3.1.5)。
+# 整合性の問題はない。Free プラン向けのコスト最適化 (#A v3.1.5)。
 _synced_release_versions: dict[str, str] = {}
 
 
@@ -309,7 +309,7 @@ _CONTACT_VALID_CATEGORIES = {"question", "bug", "feature", "other"}
 # 1時間あたり同一キーから 10 件まで送信を許可する。
 # Gmail の 100通/日という GAS 側の上限を考慮した、正規ユーザーに不便を
 # 与えない程度の値。単一プロセス内のインメモリ保持で、プロセス再起動で
-# リセットされる (Renderでの再起動は稀で、この設計で十分)。
+# リセットされる (Render Free プランでは再起動は稀で、この設計で十分)。
 _CONTACT_RATE_LIMIT = 10
 _CONTACT_RATE_WINDOW_SECONDS = 3600
 _contact_submissions: dict[str, list[float]] = defaultdict(list)
